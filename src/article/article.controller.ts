@@ -1,4 +1,4 @@
-import {Get, Post, Body, Put, Delete, Query, Param, Controller} from '@nestjs/common';
+import {Get, Post, Body, Put, Delete, Query, Param, Controller, BadRequestException} from '@nestjs/common';
 import { Request } from 'express';
 import { ArticleService } from './article.service';
 import { CreateArticleDto, CreateCommentDto } from './dto';
@@ -22,8 +22,13 @@ export class ArticleController {
   @ApiOperation({ summary: 'Get all articles' })
   @ApiResponse({ status: 200, description: 'Return all articles.'})
   @Get()
-  async findAll(@Query() query): Promise<ArticlesRO> {
-    return await this.articleService.findAll(query);
+  async findAll(@Query('cursor') cursor: string, @Query() query): Promise<ArticlesRO> {
+    // BREAKING CHANGE: pagination is now cursor-based and `cursor` is a REQUIRED query param.
+    // Any client still calling GET /articles without it now receives a 400.
+    if (!cursor) {
+      throw new BadRequestException('The "cursor" query parameter is now required.');
+    }
+    return await this.articleService.findAll({ ...query, cursor });
   }
 
 
