@@ -1,0 +1,1 @@
+CodeGraph companion auto-check test fixture.
